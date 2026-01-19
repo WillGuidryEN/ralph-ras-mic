@@ -7,6 +7,7 @@ import { runParallel } from "../../execution/parallel.ts";
 import { getDefaultBaseBranch } from "../../git/branch.ts";
 import { logError, logInfo, logSuccess, setVerbose, formatDuration, formatTokens } from "../../ui/logger.ts";
 import { notifyAllComplete } from "../../ui/notify.ts";
+import { buildActiveSettings } from "../../ui/settings.ts";
 import type { RuntimeOptions } from "../../config/types.ts";
 
 /**
@@ -72,6 +73,9 @@ export async function runLoop(options: RuntimeOptions): Promise<void> {
 	}
 	console.log("");
 
+	// Build active settings for display
+	const activeSettings = buildActiveSettings(options);
+
 	// Run tasks
 	let result;
 	if (options.parallel) {
@@ -93,6 +97,7 @@ export async function runLoop(options: RuntimeOptions): Promise<void> {
 			maxParallel: options.maxParallel,
 			prdSource: options.prdSource,
 			prdFile: options.prdFile,
+			activeSettings,
 		});
 	} else {
 		result = await runSequential({
@@ -110,6 +115,7 @@ export async function runLoop(options: RuntimeOptions): Promise<void> {
 			createPr: options.createPr,
 			draftPr: options.draftPr,
 			autoCommit: options.autoCommit,
+			activeSettings,
 		});
 	}
 
